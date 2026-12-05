@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f4fd8">
+<title>Practice · Mr Omar Abd Alhady</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#5b5f6a;--blue:#1f4fd8;--blue2:#e9efff;--or:#ff7a1a;--or2:#fff3ea;--card:#fff;--soft:#f2f4fa;--ok:#0f9d58;--bad:#d93025}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d0f14;--ink:#f2f2f2;--mute:#a9adb8;--blue:#5b84ff;--blue2:#18213d;--card:#151924;--soft:#1a2030;--or2:#2a1a10}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Cairo,Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+#ink{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07}
+:root[data-theme=dark] #ink{opacity:.13;filter:invert(1)}
+.band{position:relative;z-index:1;padding:clamp(18px,4vw,48px) max(4vw,14px) 60px;max-width:960px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border:3px solid var(--ink);display:grid;place-items:center;background:var(--blue);color:#fff;font:400 21px Lalezar;transform:skewX(-6deg);box-shadow:3px 3px 0 var(--or)}
+.brand b{font:400 20px/1 Lalezar,Cairo}.brand small{display:block;color:var(--mute);font-weight:700;font-size:12px}
+.who{font-weight:800;font-size:14px;text-align:right;line-height:1.3}.who small{display:block;color:var(--mute);font-weight:700}
+h1{font:400 clamp(30px,5vw,46px)/1.08 Lalezar,Cairo,sans-serif;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 20px;font-weight:600}
+.phase{display:inline-block;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;padding:2px 10px;margin-bottom:8px;transform:skewX(-6deg)}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.strip button{min-width:42px;height:44px;border:3px solid var(--ink);background:var(--card);border-radius:3px;font:800 15px Cairo;cursor:pointer;transform:skewX(-6deg);transition:transform .15s,background .25s,color .25s}
+.strip button:hover{transform:skewX(-6deg) translateY(-2px)}
+.strip button.done{background:var(--ink);color:var(--bg)}
+.strip button.now{background:var(--blue);border-color:var(--blue);color:#fff;transform:skewX(-6deg) scale(1.08)}
+.strip button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.strip button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.bar{height:9px;background:var(--soft);border:2px solid var(--ink);margin-bottom:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);transition:width .5s cubic-bezier(.2,.9,.3,1)}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:14px;margin-bottom:20px;font-weight:700}
+.panel{border:4px solid var(--ink);background:var(--card);padding:clamp(18px,3vw,32px);position:relative;box-shadow:8px 8px 0 var(--blue)}
+.panel.in-r{animation:inR .38s cubic-bezier(.2,.9,.3,1.15)}.panel.in-l{animation:inL .38s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes inR{from{opacity:0;transform:translateX(40px) rotate(.6deg)}}@keyframes inL{from{opacity:0;transform:translateX(-40px) rotate(-.6deg)}}
+.corner{position:absolute;top:-4px;right:-4px;background:var(--ink);color:var(--bg);font:400 20px Lalezar;padding:2px 14px}
+.qtext{font-size:clamp(18px,2.4vw,21px);line-height:1.7;margin:4px 0 14px;font-weight:600}
+.qimgs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.qimgs img{max-width:100%;max-height:360px;border:3px solid var(--ink);cursor:zoom-in;background:#fff}
+.pts{display:inline-block;font-size:12px;font-weight:800;border:2px solid var(--ink);padding:0 8px;margin-left:6px;vertical-align:middle}
+.choices{display:grid;gap:10px}
+.choice{display:flex;gap:12px;align-items:center;border:3px solid var(--ink);background:var(--card);padding:10px 14px;cursor:pointer;text-align:left;width:100%;font-size:17px;font-weight:600;transition:transform .12s,box-shadow .12s,background .2s,border-color .2s;box-shadow:4px 4px 0 var(--ink)}
+.choice:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.choice .l{flex:none;width:36px;height:36px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:400 19px Lalezar;transition:all .2s}
+.choice.on{border-color:var(--blue);background:var(--blue2);box-shadow:4px 4px 0 var(--blue)}
+.choice.on .l{background:var(--blue);border-color:var(--blue);color:#fff;animation:pop .3s}
+.choice img{display:block;max-width:100%;max-height:180px;margin-top:4px}
+.choice.right{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 12%,var(--card))!important;box-shadow:4px 4px 0 var(--ok)!important}.choice.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.choice.wrong{border-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 10%,var(--card))!important;box-shadow:4px 4px 0 var(--bad)!important}.choice.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tf .choice{justify-content:center;font:400 26px Lalezar;height:78px}
+.numbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.numbox input{width:min(320px,100%);font:800 26px ui-monospace,Consolas,monospace;border:4px solid var(--ink);padding:10px 14px;outline:none;background:var(--card);box-shadow:5px 5px 0 var(--ink);transition:box-shadow .15s}
+.numbox input:focus{box-shadow:5px 5px 0 var(--blue)}
+.numbox .x10{font:800 22px Cairo;display:flex;align-items:center;gap:6px}
+.numbox .x10 input{width:110px;font-size:20px;padding:6px 10px}
+.togg{border:2px solid var(--ink);background:var(--soft);font-weight:800;padding:4px 12px;cursor:pointer}
+textarea.ess{width:100%;min-height:150px;border:4px solid var(--ink);padding:12px;font-size:17px;outline:none;background:var(--card);box-shadow:5px 5px 0 var(--ink)}
+textarea.ess:focus{box-shadow:5px 5px 0 var(--blue)}
+.hint{color:var(--mute);font-size:14px;font-weight:600;margin-top:8px}
+.btn{min-height:46px;border:3px solid var(--ink);background:var(--card);color:var(--ink);font:800 16px Cairo;padding:6px 18px;cursor:pointer;border-radius:3px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.main{background:var(--blue);color:#fff}
+.btn.orange{background:var(--or);color:#111}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn:focus-visible,.choice:focus-visible,.strip button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;align-items:center}.nav .sp{flex:1}
+.send{border-left:6px solid var(--or);background:var(--or2);padding:10px 14px;margin:16px 0;font-weight:600}.send b{color:var(--or)}
+.field{width:100%;border:4px solid var(--ink);padding:12px 14px;font:800 20px Cairo;outline:none;background:var(--card);box-shadow:5px 5px 0 var(--ink);margin-bottom:16px;transition:box-shadow .15s}
+.field:focus{box-shadow:5px 5px 0 var(--blue)}
+label.l{display:block;font-weight:800;margin-bottom:4px}
+.err{color:var(--bad);font-weight:800;min-height:24px}
+.list{margin-top:40px}.list h3{font:400 26px Lalezar;margin:0 0 10px}
+.row{display:flex;gap:12px;align-items:center;border-bottom:2px solid var(--soft);padding:10px 4px;cursor:pointer;transition:background .15s}
+.row:hover{background:var(--soft)}
+.row .n{flex:none;width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--ink);font-weight:800}
+.row.done .n{background:var(--ink);color:var(--bg)}.row.now .n{background:var(--blue);border-color:var(--blue);color:#fff}
+.row .t{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row small{color:var(--mute);font-weight:700}
+/* result */
+.score{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.ring{width:190px;height:190px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .v b{font:400 52px/1 Lalezar}.ring .v small{display:block;font-weight:800;color:var(--mute)}
+.big{font:400 clamp(30px,5vw,44px)/1.1 Lalezar;margin:0}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.chips div{border:3px solid var(--ink);padding:6px 14px;font-weight:800;background:var(--card)}
+.chips b{font:400 24px Lalezar;margin-right:6px}
+.rev{margin-top:30px}
+.rq{border:3px solid var(--ink);padding:14px 16px;margin-bottom:14px;position:relative;background:var(--card)}
+.rq.ok{box-shadow:6px 6px 0 var(--ok)}.rq.no{box-shadow:6px 6px 0 var(--bad)}.rq.half{box-shadow:6px 6px 0 var(--or)}
+.rq .badge{position:absolute;top:-4px;right:-4px;color:#fff;font:400 17px Lalezar;padding:2px 12px}
+.rq.ok .badge{background:var(--ok)}.rq.no .badge{background:var(--bad)}.rq.half .badge{background:var(--or)}
+.rq .ans{margin-top:8px;font-weight:700}.rq .ans span{display:inline-block;padding:0 8px;border:2px solid currentColor;margin-left:4px}
+.center{text-align:center}
+.spin{width:54px;height:54px;border:6px solid var(--soft);border-top-color:var(--blue);border-radius:50%;animation:sp 0.8s linear infinite;margin:40px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.modal{position:fixed;inset:0;background:rgba(10,12,20,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}.modal img{max-width:94vw;max-height:88vh;background:#fff;border:4px solid #fff}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.themebtn{border:2px solid var(--ink);background:var(--card);width:36px;height:36px;cursor:pointer;font-weight:800}
+@media(max-width:620px){.score{grid-template-columns:1fr;justify-items:center;text-align:center}.panel{box-shadow:5px 5px 0 var(--blue)}.tf .choice{height:64px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mx-sq{display:inline-flex;align-items:flex-start;white-space:nowrap}.mx-sqs{font-size:1.08em;line-height:1;margin-right:1px}.mx-sqr{border-top:1.5px solid currentColor;padding:0 2px;margin-top:.12em;line-height:1.25}
+.mx-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em;line-height:1.15}.mx-num{padding:0 3px;border-bottom:1.5px solid currentColor}.mx-den{padding:0 3px}
+sup,sub{font-size:.72em;line-height:0}
+</style>
+</head>
+<body>
+<svg id="ink" aria-hidden="true"></svg>
+<canvas id="confetti"></canvas>
+<div class="band">
+  <div class="top"><div class="brand"><div class="logo">P</div><div><b>Practice</b><small>Mr Omar Abd Alhady · Physics</small></div></div><div class="row0" style="display:flex;gap:10px;align-items:center"><div class="who" id="who"></div><button class="themebtn" id="theme" title="Light / dark">🌓</button></div></div>
+  <div id="app"><div class="spin"></div></div>
+</div>
+<div class="modal" id="zoom"><img id="zoomImg" alt=""></div>
+<script>
+/* Mini math markup -> HTML (works offline, same look on screen and on paper)
+   x^2  x^{10}  v_0  v_{max}  sqrt{2gh}  frac{1}{2}  ->  >=  <=  !=  +-  */
+const MathText = (() => {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const SUBS = [['<->', '↔'], ['->', '→'], ['<-', '←'], ['=>', '⇒'], ['>=', '≥'], ['<=', '≤'], ['!=', '≠'], ['+-', '±'], ['~=', '≈']];
+  function group(s, i) { // s[i] === '{'
+    let d = 0;
+    for (let j = i; j < s.length; j++) {
+      if (s[j] === '{') d++;
+      else if (s[j] === '}') { d--; if (!d) return [s.slice(i + 1, j), j + 1]; }
+    }
+    return [s.slice(i + 1), s.length];
+  }
+  function token(s, i) {
+    const m = /^[-+−]?[A-Za-z0-9.Ͱ-Ͽ°′″*]+/.exec(s.slice(i));
+    if (!m) return [s[i] || '', i + 1];
+    const t = m[0].replace(/\.+$/, '') || m[0];
+    return [t, i + t.length];
+  }
+  function parse(s) {
+    let o = '', i = 0;
+    while (i < s.length) {
+      const r = s.slice(i);
+      if (/^sqrt\{/.test(r)) { const [g, n] = group(s, i + 4); o += `<span class="mx-sq"><span class="mx-sqs">√</span><span class="mx-sqr">${parse(g)}</span></span>`; i = n; continue; }
+      if (/^frac\{/.test(r)) {
+        const [a, n1] = group(s, i + 4); let b = '', n2 = n1;
+        if (s[n1] === '{') [b, n2] = group(s, n1);
+        o += `<span class="mx-fr"><span class="mx-num">${parse(a)}</span><span class="mx-den">${parse(b)}</span></span>`; i = n2; continue;
+      }
+      const c = s[i];
+      if ((c === '^' || c === '_') && i + 1 < s.length) {
+        let g, n;
+        if (s[i + 1] === '{') [g, n] = group(s, i + 1); else [g, n] = token(s, i + 1);
+        o += c === '^' ? `<sup>${parse(g)}</sup>` : `<sub>${parse(g)}</sub>`; i = n; continue;
+      }
+      let hit = false;
+      for (const [k, v] of SUBS) if (r.startsWith(k)) { o += v; i += k.length; hit = true; break; }
+      if (hit) continue;
+      if (c === '\n') { o += '<br>'; i++; continue; }
+      o += esc(c); i++;
+    }
+    return o;
+  }
+  function html(s) { return parse(String(s || '')); }
+  /* Clipboard HTML (Word, Google Docs, web) -> plain text keeping powers/subscripts */
+  function fromClipboardHtml(h) {
+    const doc = new DOMParser().parseFromString(h, 'text/html');
+    let out = '';
+    const walk = (n) => {
+      if (n.nodeType === 3) { out += n.nodeValue.replace(/\s+/g, ' '); return; }
+      if (n.nodeType !== 1) return;
+      const tag = n.tagName.toLowerCase();
+      if (tag === 'style' || tag === 'script' || tag === 'head' || tag === 'title') return;
+      const st = (n.getAttribute('style') || '').toLowerCase();
+      if (/mso-list:\s*ignore/.test(st)) { /* Word list bullet/number: keep its text */ }
+      const va = /vertical-align:\s*(super|sub)/.exec(st);
+      const kind = tag === 'sup' || (va && va[1] === 'super') ? '^' : tag === 'sub' || (va && va[1] === 'sub') ? '_' : '';
+      if (tag === 'br') { out += '\n'; return; }
+      const block = /^(p|div|li|h[1-6]|tr|table|ul|ol)$/.test(tag);
+      if (block && out && !out.endsWith('\n')) out += '\n';
+      if (kind) { const save = out; out = ''; n.childNodes.forEach(walk); const inner = out.trim(); out = save + (inner ? kind + (inner.length === 1 ? inner : '{' + inner + '}') : ''); return; }
+      if (tag === 'td' && out && !out.endsWith('\n')) out += ' ';
+      n.childNodes.forEach(walk);
+      if (block && !out.endsWith('\n')) out += '\n';
+    };
+    walk(doc.body);
+    return out.replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  const CSS = `.mx-sq{display:inline-flex;align-items:flex-start;white-space:nowrap}.mx-sqs{font-size:1.08em;line-height:1;margin-right:1px}.mx-sqr{border-top:1.5px solid currentColor;padding:0 2px;margin-top:.12em;line-height:1.25}
+.mx-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em;line-height:1.15}.mx-num{padding:0 3px;border-bottom:1.5px solid currentColor}.mx-den{padding:0 3px}
+sup,sub{font-size:.72em;line-height:0}`;
+  return { html, fromClipboardHtml, CSS, esc };
+})();
+
+</script>
+<script>
+'use strict';
+const C = window.AP_CONFIG || {};
+const $ = s => document.querySelector(s);
+const M = s => MathText.html(s);
+const esc = MathText.esc;
+const A = new URLSearchParams(location.search).get('a') || '';
+const app = $('#app');
+let auth = null, data = null, order = [], cur = 0, answers = {}, dir = 'r';
+
+/* ---------- look */
+(function () { const t = localStorage.getItem('ap_theme'); if (t) document.documentElement.dataset.theme = t; })();
+$('#theme').onclick = () => { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; localStorage.setItem('ap_theme', n); };
+(function inkBg() {
+  const svg = $('#ink'); const W = innerWidth, H = Math.max(innerHeight, 900); let p = ''; const r = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < 6; i++) { const x = r(0, W), y = r(0, H), s = r(26, 80); p += `<circle cx="${x}" cy="${y}" r="${s}"/>`; for (let k = 0; k < 9; k++) p += `<circle cx="${x + r(-s * 2.3, s * 2.3)}" cy="${y + r(-s * 2.3, s * 2.3)}" r="${r(2, 8)}"/>`; }
+  for (let i = 0; i < 4; i++) { const x = r(0, W), y = r(0, H); p += `<path d="M${x} ${y} q ${r(80, 200)} ${r(-60, 60)} ${r(200, 400)} ${r(-30, 30)}" stroke="#000" stroke-width="${r(6, 14)}" fill="none" stroke-linecap="round"/>`; }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = p;
+})();
+$('#zoom').onclick = () => $('#zoom').classList.remove('on');
+document.addEventListener('click', e => { const im = e.target.closest('[data-zoom]'); if (im) { $('#zoomImg').src = im.src; $('#zoom').classList.add('on'); } });
+
+/* ---------- seeded shuffle (same order after refresh) */
+function hash(s) { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return h >>> 0; }
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function shuffle(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- Physics Arena sign-in (Firebase REST) */
+const AKEY = 'ap_auth';
+async function signIn(id, pass) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${C.firebaseApiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: `${id.toLowerCase()}@${C.emailDomain}`, password: pass, returnSecureToken: true }) });
+  const j = await r.json();
+  if (!r.ok) { const m = (j.error && j.error.message) || ''; throw new Error(/INVALID|NOT_FOUND|PASSWORD|CREDENTIAL/.test(m) ? 'Wrong ID or password' : /TOO_MANY/.test(m) ? 'Too many tries. Wait a few minutes.' : 'Sign-in failed (' + m + ')'); }
+  return { id: id.toUpperCase(), idToken: j.idToken, refresh: j.refreshToken, exp: Date.now() + (Number(j.expiresIn) - 120) * 1000 };
+}
+async function fresh(a) {
+  if (a.exp > Date.now()) return a;
+  const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${C.firebaseApiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.refresh) });
+  const j = await r.json(); if (!r.ok) throw new Error('Please sign in again');
+  a.idToken = j.id_token; a.refresh = j.refresh_token; a.exp = Date.now() + (Number(j.expires_in) - 120) * 1000; localStorage.setItem(AKEY, JSON.stringify(a)); return a;
+}
+async function studentName(a) {
+  try { const r = await fetch(`https://firestore.googleapis.com/v1/projects/${C.firebaseProject}/databases/(default)/documents/students/${encodeURIComponent(a.id)}`, { headers: { Authorization: 'Bearer ' + a.idToken } }); const j = await r.json(); return (j.fields && j.fields.name && j.fields.name.stringValue) || ''; } catch (e) { return ''; }
+}
+async function api(action, body) {
+  auth = await fresh(auth);
+  const r = await fetch(C.scriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, a: A, idToken: auth.idToken }, body || {})) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Something went wrong'); return j;
+}
+
+/* ---------- screens */
+function fail(msg) { app.innerHTML = `<article class="panel in-r"><span class="phase">Oops</span><h1>Can't open this</h1><p class="sub">${esc(msg)}</p><div class="nav"><button class="btn main" onclick="location.reload()">Try again</button>${auth ? '<button class="btn" id="out">Sign out</button>' : ''}</div></article>`; const o = $('#out'); if (o) o.onclick = signOut; }
+function signOut() { localStorage.removeItem(AKEY); auth = null; $('#who').innerHTML = ''; loginScreen(); }
+function loginScreen(msg) {
+  app.innerHTML = `<article class="panel in-r" style="max-width:520px;margin:auto"><span class="phase">Practice assignment</span><h1>Sign in to start</h1><p class="sub">Use your Physics Arena ID and password.</p>
+    <form id="lf" autocomplete="on"><label class="l" for="sid">ID</label><input class="field" id="sid" autocomplete="username" placeholder="e.g. C27" required maxlength="8" style="text-transform:uppercase">
+    <label class="l" for="spw">Password</label><input class="field" id="spw" type="password" autocomplete="current-password" required>
+    <div class="err" id="lerr">${esc(msg || '')}</div><button class="btn main" style="width:100%" id="lbtn">Start ➜</button></form></article>`;
+  const last = localStorage.getItem('ap_lastid'); if (last) { $('#sid').value = last; $('#spw').focus(); } else $('#sid').focus();
+  $('#sid').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const id = $('#sid').value.trim().toUpperCase(), pw = $('#spw').value;
+    if (!/^[BCT]\d{1,6}$/.test(id)) { $('#lerr').textContent = 'ID is one letter (B, C or T) and numbers, like C27'; return; }
+    $('#lbtn').disabled = true; $('#lbtn').textContent = 'Checking…'; $('#lerr').textContent = '';
+    try { auth = await signIn(id, pw); auth.name = await studentName(auth); localStorage.setItem(AKEY, JSON.stringify(auth)); localStorage.setItem('ap_lastid', id); load(); }
+    catch (x) { $('#lerr').textContent = x.message; $('#lbtn').disabled = false; $('#lbtn').textContent = 'Start ➜'; }
+  };
+}
+function whoUi() { $('#who').innerHTML = `${esc(auth.name || auth.id)}<small>${esc(auth.id)} · <a href="#" id="so" style="color:inherit">sign out</a></small>`; $('#so').onclick = e => { e.preventDefault(); signOut(); }; }
+const LK = () => `ap_ans_${A}_${auth.id}`;
+async function load() {
+  whoUi(); app.innerHTML = '<div class="spin"></div><p class="center hint">Loading your questions…</p>';
+  try { data = await api('open'); } catch (e) { if (/sign in/i.test(e.message)) { localStorage.removeItem(AKEY); return loginScreen(e.message); } return fail(e.message); }
+  const a = data.assignment; document.title = `${a.title} · Practice`;
+  const r = rng(hash('order|' + a.id + '|' + auth.id));
+  order = a.settings.order === 'random' ? shuffle(a.questions, r) : a.questions.slice();
+  order = order.map(q => { if (q.type === 'mcq') { const idx = q.choices.map((_, i) => i); q.view = a.settings.shuffleChoices ? shuffle(idx, rng(hash('ch|' + q.id + '|' + auth.id))) : idx; } return q; });
+  if (data.submitted) return result({ earned: data.submitted.earned, total: data.submitted.total, pct: data.submitted.pct, score10: data.submitted.score10, review: data.review, answers: data.submitted.answers, again: true });
+  try { answers = JSON.parse(localStorage.getItem(LK()) || '{}'); } catch (e) { answers = {}; }
+  cur = Math.max(0, order.findIndex(q => !has(q.id))); if (cur < 0) cur = 0;
+  render();
+}
+const has = id => answers[id] !== undefined && answers[id] !== '' && answers[id] !== null;
+function keep() { try { localStorage.setItem(LK(), JSON.stringify(answers)); } catch (e) {} }
+
+function render() {
+  const a = data.assignment, q = order[cur], n = order.length, done = order.filter(x => has(x.id)).length;
+  let ans = '';
+  if (q.type === 'mcq') ans = `<div class="choices">${q.view.map((oi, k) => `<button class="choice ${answers[q.id] === oi ? 'on' : ''}" data-pick="${oi}"><span class="l">${String.fromCharCode(65 + k)}</span><span>${M(q.choices[oi].text)}${q.choices[oi].img ? `<img src="${q.choices[oi].img}" alt="">` : ''}</span></button>`).join('')}</div><div class="hint">Keys: ${q.view.map((_, k) => String.fromCharCode(65 + k)).join(' ')} or 1–${q.view.length}</div>`;
+  if (q.type === 'tf') ans = `<div class="tf"><button class="choice ${answers[q.id] === true ? 'on' : ''}" data-tf="1">✓ True</button><button class="choice ${answers[q.id] === false ? 'on' : ''}" data-tf="0">✗ False</button></div><div class="hint">Keys: T or F</div>`;
+  if (q.type === 'problem') {
+    const v = String(answers[q.id] ?? ''); const [m, e] = v.toLowerCase().split('e'); const sci = e !== undefined;
+    ans = `<label class="l">Final answer — numbers only, no units</label><div class="numbox"><input id="num" inputmode="decimal" autocomplete="off" value="${esc(m || '')}" placeholder="0"><span class="x10" id="x10" style="display:${sci ? 'flex' : 'none'}">× 10<sup style="font-size:.7em;line-height:1"><input id="exp" inputmode="numeric" value="${esc(e || '')}" placeholder="n"></sup></span><button class="togg" id="sci" type="button">${sci ? 'remove × 10ⁿ' : '+ × 10ⁿ'}</button></div><div class="hint">Use a dot for decimals. Close answers are accepted, so don't worry about rounding.</div>`;
+  }
+  if (q.type === 'essay') ans = `<label class="l">Your answer</label><textarea class="ess" id="ess" placeholder="Write your answer in English…">${esc(answers[q.id] || '')}</textarea>`;
+  app.innerHTML = `<span class="phase">${esc(a.chapterTitle || '')}</span><h1>${esc(a.title)}</h1><p class="sub">Solve each panel, then press Next. Your answers are kept on this device until you submit.</p>
+    <div class="strip">${order.map((x, i) => `<button data-go="${i}" class="${has(x.id) ? 'done' : ''} ${i === cur ? 'now' : ''}" aria-label="Question ${i + 1}">${i + 1}</button>`).join('')}</div>
+    <div class="bar"><i style="width:${done / n * 100}%"></i></div>
+    <div class="meta"><span>${done} of ${n} answered</span><span>${a.settings.reveal === 'submit' ? 'Answers show right after you submit' : a.settings.reveal === 'date' ? 'Answers open later' : ''}</span></div>
+    <article class="panel in-${dir}"><span class="corner">Q${cur + 1}</span><span class="phase">${({ mcq: 'Choose', tf: 'True or False', problem: 'Problem', essay: 'Answer' })[q.type]} · ${q.points} mark${q.points == 1 ? '' : 's'}</span>
+      ${q.text ? `<div class="qtext">${M(q.text)}</div>` : ''}${q.images.length ? `<div class="qimgs">${q.images.map(s => `<img src="${s}" data-zoom alt="">`).join('')}</div>` : ''}
+      ${ans}
+      <div class="nav"><button class="btn" id="prev" ${cur ? '' : 'disabled'}>← Previous</button><span class="sp"></span>${cur < n - 1 ? `<button class="btn main" id="next">Next →</button>` : `<button class="btn orange" id="fin">Review & submit ✓</button>`}</div>
+    </article>
+    <section class="list"><h3>All questions</h3>${order.map((x, i) => `<div class="row ${has(x.id) ? 'done' : ''} ${i === cur ? 'now' : ''}" data-go="${i}" tabindex="0"><span class="n">${i + 1}</span><span class="t">${x.text ? M(x.text.split('\n')[0].slice(0, 110)) : '[picture question]'}</span><small>${has(x.id) ? '✓' : ''}</small></div>`).join('')}<div class="nav"><button class="btn orange" id="fin2">Review & submit ✓</button></div></section>`;
+  wire(q);
+}
+function go(i) { if (i < 0 || i >= order.length) return; dir = i > cur ? 'r' : 'l'; cur = i; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function wire(q) {
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
+  app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { answers[q.id] = +b.dataset.pick; keep(); app.querySelectorAll('[data-pick]').forEach(x => x.classList.toggle('on', x === b)); refreshTop(); autoNext(); });
+  app.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { answers[q.id] = b.dataset.tf === '1'; keep(); app.querySelectorAll('[data-tf]').forEach(x => x.classList.toggle('on', x === b)); refreshTop(); autoNext(); });
+  const num = $('#num');
+  if (num) {
+    const exp = $('#exp');
+    const upd = () => { let m = num.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g, '.').replace(/[^0-9.\-]/g, '').replace(/(?!^)-/g, '').replace(/(\..*)\./g, '$1'); if (m !== num.value) num.value = m; let e = exp ? exp.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9\-]/g, '').replace(/(?!^)-/g, '') : ''; if (exp && e !== exp.value) exp.value = e; const sci = $('#x10').style.display !== 'none'; answers[q.id] = m === '' || m === '-' || m === '.' ? '' : (sci && e && e !== '-' ? m + 'e' + e : m); keep(); refreshTop(); };
+    num.addEventListener('input', upd); exp.addEventListener('input', upd);
+    $('#sci').onclick = () => { const box = $('#x10'); const on = box.style.display === 'none'; box.style.display = on ? 'flex' : 'none'; $('#sci').textContent = on ? 'remove × 10ⁿ' : '+ × 10ⁿ'; if (!on) exp.value = ''; upd(); if (on) exp.focus(); };
+    num.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(cur + 1); } });
+    if (matchMedia('(pointer:fine)').matches) num.focus();
+  }
+  const ess = $('#ess'); if (ess) ess.addEventListener('input', () => { answers[q.id] = ess.value; keep(); refreshTop(); });
+  $('#prev').onclick = () => go(cur - 1);
+  const nx = $('#next'); if (nx) nx.onclick = () => go(cur + 1);
+  const f1 = $('#fin'), f2 = $('#fin2'); [f1, f2].forEach(b => b && (b.onclick = reviewScreen));
+}
+let anT = null;
+function autoNext() { clearTimeout(anT); if (cur < order.length - 1) anT = setTimeout(() => go(cur + 1), 420); }
+function refreshTop() {
+  const n = order.length, done = order.filter(x => has(x.id)).length;
+  app.querySelectorAll('.strip [data-go]').forEach((b, i) => b.classList.toggle('done', has(order[i].id)));
+  app.querySelectorAll('.list .row').forEach((r, i) => { r.classList.toggle('done', has(order[i].id)); r.querySelector('small').textContent = has(order[i].id) ? '✓' : ''; });
+  $('.bar i').style.width = done / n * 100 + '%'; $('.meta span').textContent = `${done} of ${n} answered`;
+}
+document.addEventListener('keydown', e => {
+  if (!data || !order.length || !app.querySelector('.panel .corner')) return;
+  if (e.target.matches('input,textarea')) return;
+  const q = order[cur];
+  if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1);
+  else if (q.type === 'mcq') { const k = /^[1-6]$/.test(e.key) ? +e.key - 1 : /^[a-fA-F]$/.test(e.key) ? e.key.toLowerCase().charCodeAt(0) - 97 : -1; const b = app.querySelectorAll('[data-pick]')[k]; if (b) b.click(); }
+  else if (q.type === 'tf') { if (/^t$/i.test(e.key)) app.querySelector('[data-tf="1"]').click(); if (/^f$/i.test(e.key)) app.querySelector('[data-tf="0"]').click(); }
+});
+function reviewScreen() {
+  const miss = order.map((q, i) => has(q.id) ? null : i + 1).filter(Boolean);
+  app.innerHTML = `<article class="panel in-r"><span class="phase">Last step</span><h1>Ready to submit?</h1>
+    <p class="sub">You have one try. After you submit you can't change your answers.</p>
+    <div class="strip">${order.map((x, i) => `<button data-go="${i}" class="${has(x.id) ? 'done' : ''}">${i + 1}</button>`).join('')}</div>
+    ${miss.length ? `<div class="send"><b>${miss.length} not answered:</b> ${miss.join(', ')}. They count as wrong. Tap a number to go back.</div>` : `<div class="send" style="border-color:var(--ok)"><b style="color:var(--ok)">All ${order.length} answered.</b> Nice work!</div>`}
+    <div class="nav"><button class="btn" id="back">← Back to questions</button><span class="sp"></span><button class="btn main" id="send">Submit my answers ✓</button></div></article>`;
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { dir = 'l'; cur = +b.dataset.go; render(); });
+  $('#back').onclick = () => { dir = 'l'; render(); };
+  $('#send').onclick = async () => {
+    const b = $('#send'); b.disabled = true; b.textContent = 'Sending…';
+    try { const r = await api('submit', { answers, name: auth.name || '' }); localStorage.removeItem(LK()); result(Object.assign(r, { answers })); }
+    catch (e) { b.disabled = false; b.textContent = 'Submit my answers ✓'; alert(e.message + '\nYour answers are still saved. Try again.'); }
+  };
+}
+function fmt(v) { const s = String(v); if (/e/i.test(s)) { const [m, e] = s.toLowerCase().split('e'); return `${m} × 10<sup>${Number(e)}</sup>`; } return esc(s); }
+function result(r) {
+  const a = data.assignment; const pct = Number(r.pct) || 0;
+  const msg = pct >= 90 ? 'Outstanding!' : pct >= 70 ? 'Full practice mark!' : pct >= 50 ? 'Good effort' : 'Keep practising';
+  let rev = '';
+  if (r.review && r.review.length) {
+    const byId = {}; r.review.forEach(x => byId[x.id] = x);
+    rev = `<section class="rev"><h3 class="big" style="font-size:30px">Your answers</h3>${order.map((q, i) => {
+      const x = byId[q.id]; if (!x) return ''; const my = (r.answers || {})[q.id];
+      const cls = x.ok ? 'ok' : x.partial ? 'half' : 'no';
+      let body = '';
+      if (q.type === 'mcq') body = `<div class="choices">${q.view.map((oi, k) => `<div class="choice ${oi === x.key ? 'right' : ''} ${my === oi && oi !== x.key ? 'wrong' : ''}" style="cursor:default"><span class="l">${String.fromCharCode(65 + k)}</span><span>${M(q.choices[oi].text)}${q.choices[oi].img ? `<img src="${q.choices[oi].img}" alt="">` : ''}</span></div>`).join('')}</div>`;
+      if (q.type === 'tf') body = `<div class="ans">Your answer: <span>${my === true ? 'True' : my === false ? 'False' : '—'}</span> · Correct: <span style="color:var(--ok)">${x.key ? 'True' : 'False'}</span></div>`;
+      if (q.type === 'problem') body = `<div class="ans">Your answer: <span>${my !== undefined && my !== '' ? fmt(my) : '—'}</span> · Correct: <span style="color:var(--ok)">${fmt(x.key)}</span></div>`;
+      if (q.type === 'essay') body = `<div class="ans">Your answer: <div style="font-weight:500;white-space:pre-wrap;border-left:4px solid var(--soft);padding-left:10px;margin:4px 0">${esc(my || '—')}</div>Key points: <span style="color:var(--ok)">${esc(x.key)}</span> · ${x.got} / ${q.points}</div>`;
+      return `<div class="rq ${cls}"><span class="badge">${x.ok ? '✓ Correct' : x.partial ? '½ Partly' : '✗ Wrong'}</span><b>Q${i + 1}.</b> ${q.text ? `<div class="qtext" style="font-size:18px;margin:4px 0 10px">${M(q.text)}</div>` : ''}${q.images.length ? `<div class="qimgs">${q.images.map(s => `<img src="${s}" data-zoom alt="" style="max-height:220px">`).join('')}</div>` : ''}${body}</div>`;
+    }).join('')}</section>`;
+  } else if (a.settings.reveal === 'date' && a.settings.revealAt) rev = `<div class="send"><b>Answers open</b> on ${new Date(a.settings.revealAt).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Open this link again then.</div>`;
+  const R = 80, Cc = 2 * Math.PI * R;
+  app.innerHTML = `<article class="panel in-r"><span class="phase">${r.again ? 'Already submitted' : 'Submitted ✓'}</span>
+    <div class="score"><div class="ring"><svg width="190" height="190" viewBox="0 0 190 190"><circle cx="95" cy="95" r="${R}" fill="none" stroke="var(--soft)" stroke-width="16"/><circle id="arc" cx="95" cy="95" r="${R}" fill="none" stroke="${pct >= 70 ? 'var(--ok)' : pct >= 50 ? 'var(--or)' : 'var(--bad)'}" stroke-width="16" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc}" style="transition:stroke-dashoffset 1.3s cubic-bezier(.2,.9,.3,1)"/></svg><div class="v"><div><b id="cnt">0</b><small>%</small></div></div></div>
+    <div><p class="big">${msg}</p><p class="sub" style="margin:6px 0 0">${esc(a.chapterTitle || '')} · ${esc(a.title)}</p>
+    <div class="chips"><div><b>${r.earned}</b>of ${r.total} marks</div><div><b>${r.score10}</b>/ 10 practice</div></div></div></div></article>${rev}`;
+  requestAnimationFrame(() => { $('#arc').style.strokeDashoffset = Cc * (1 - pct / 100); });
+  const t0 = performance.now(); (function tick(t) { const k = Math.min(1, (t - t0) / 1300); $('#cnt').textContent = Math.round(pct * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); })(t0);
+  if (pct >= 70 && !r.again) confetti();
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('#confetti'), x = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#1f4fd8', '#ff7a1a', '#111', '#0f9d58'];
+  const P = Array.from({ length: 140 }, () => ({ x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - .5) * 16, vy: Math.random() * -14 - 4, s: 5 + Math.random() * 7, r: Math.random() * 6, c: cols[Math.floor(Math.random() * 4)] }));
+  let f = 0; (function step() { x.clearRect(0, 0, cv.width, cv.height); P.forEach(p => { p.vy += .4; p.x += p.vx; p.y += p.vy; p.r += .2; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); }); if (++f < 150) requestAnimationFrame(step); else x.clearRect(0, 0, cv.width, cv.height); })();
+}
+
+/* ---------- start */
+(function start() {
+  if (!C.scriptUrl) return fail('This page is not set up yet (config.js is missing the backend link).');
+  if (!A) return fail('This link is missing the assignment code. Ask Mr Omar for the right link.');
+  try { auth = JSON.parse(localStorage.getItem(AKEY) || 'null'); } catch (e) { auth = null; }
+  if (auth) load(); else loginScreen();
+})();
+</script>
+</body>
+</html>
