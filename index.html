@@ -39,8 +39,8 @@ h1{font:400 clamp(30px,5vw,46px)/1.08 Lalezar,Cairo,sans-serif;margin:0 0 4px;te
 @keyframes inR{from{opacity:0;transform:translateX(40px) rotate(.6deg)}}@keyframes inL{from{opacity:0;transform:translateX(-40px) rotate(-.6deg)}}
 .corner{position:absolute;top:-4px;right:-4px;background:var(--ink);color:var(--bg);font:400 20px Lalezar;padding:2px 14px}
 .qtext{font-size:clamp(18px,2.4vw,21px);line-height:1.7;margin:4px 0 14px;font-weight:600}
-.qimgs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
-.qimgs img{max-width:100%;max-height:360px;border:3px solid var(--ink);cursor:zoom-in;background:#fff}
+.qimgs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:4px 0 16px}
+.qimgs img{max-width:100%;max-height:360px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--blue);padding:4px;cursor:zoom-in;background:#fff}
 .pts{display:inline-block;font-size:12px;font-weight:800;border:2px solid var(--ink);padding:0 8px;margin-left:6px;vertical-align:middle}
 .choices{display:grid;gap:10px}
 .choice{display:flex;gap:12px;align-items:center;border:3px solid var(--ink);background:var(--card);padding:10px 14px;cursor:pointer;text-align:left;width:100%;font-size:17px;font-weight:600;transition:transform .12s,box-shadow .12s,background .2s,border-color .2s;box-shadow:4px 4px 0 var(--ink)}
@@ -169,6 +169,7 @@ const MathText = (() => {
   function fromClipboardHtml(h) {
     const doc = new DOMParser().parseFromString(h, 'text/html');
     let out = '';
+    const lists = [];
     const walk = (n) => {
       if (n.nodeType === 3) { out += n.nodeValue.replace(/\s+/g, ' '); return; }
       if (n.nodeType !== 1) return;
@@ -183,6 +184,18 @@ const MathText = (() => {
       if (block && out && !out.endsWith('\n')) out += '\n';
       if (kind) { const save = out; out = ''; n.childNodes.forEach(walk); const inner = out.trim(); out = save + (inner ? kind + (inner.length === 1 ? inner : '{' + inner + '}') : ''); return; }
       if (tag === 'td' && out && !out.endsWith('\n')) out += ' ';
+      if (tag === 'ol' || tag === 'ul') {
+        const ty = ((n.getAttribute('type') || '') + ' ' + st).toLowerCase();
+        lists.push({ ol: tag === 'ol', i: (Number(n.getAttribute('start')) || 1) - 1, alpha: /lower-alpha|upper-alpha|lower-latin|upper-latin|\ba\b/.test(ty) || (n.getAttribute('type') || '').toLowerCase() === 'a' });
+        n.childNodes.forEach(walk); lists.pop();
+        if (!out.endsWith('\n')) out += '\n'; return;
+      }
+      if (tag === 'li' && lists.length) {
+        const L = lists[lists.length - 1]; L.i++;
+        const lv = Number(n.getAttribute('aria-level') || 0);
+        const alpha = L.alpha || /alpha|latin/.test(st) || lv >= 2 || (lists.length >= 2 && L.ol);
+        if (L.ol || alpha) out += alpha ? String.fromCharCode(96 + ((L.i - 1) % 26) + 1) + ') ' : L.i + '. ';
+      }
       n.childNodes.forEach(walk);
       if (block && !out.endsWith('\n')) out += '\n';
     };
@@ -300,7 +313,7 @@ function render() {
       ${ans}
       <div class="nav"><button class="btn" id="prev" ${cur ? '' : 'disabled'}>← Previous</button><span class="sp"></span>${cur < n - 1 ? `<button class="btn main" id="next">Next →</button>` : `<button class="btn orange" id="fin">Review & submit ✓</button>`}</div>
     </article>
-    <section class="list"><h3>All questions</h3>${order.map((x, i) => `<div class="row ${has(x.id) ? 'done' : ''} ${i === cur ? 'now' : ''}" data-go="${i}" tabindex="0"><span class="n">${i + 1}</span><span class="t">${x.text ? M(x.text.split('\n')[0].slice(0, 110)) : '[picture question]'}</span><small>${has(x.id) ? '✓' : ''}</small></div>`).join('')}<div class="nav"><button class="btn orange" id="fin2">Review & submit ✓</button></div></section>`;
+    <div class="nav" style="justify-content:center"><button class="btn orange" id="fin2">Review & submit ✓</button></div>`;
   wire(q);
 }
 function go(i) { if (i < 0 || i >= order.length) return; dir = i > cur ? 'r' : 'l'; cur = i; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -327,7 +340,6 @@ function autoNext() { clearTimeout(anT); if (cur < order.length - 1) anT = setTi
 function refreshTop() {
   const n = order.length, done = order.filter(x => has(x.id)).length;
   app.querySelectorAll('.strip [data-go]').forEach((b, i) => b.classList.toggle('done', has(order[i].id)));
-  app.querySelectorAll('.list .row').forEach((r, i) => { r.classList.toggle('done', has(order[i].id)); r.querySelector('small').textContent = has(order[i].id) ? '✓' : ''; });
   $('.bar i').style.width = done / n * 100 + '%'; $('.meta span').textContent = `${done} of ${n} answered`;
 }
 document.addEventListener('keydown', e => {
