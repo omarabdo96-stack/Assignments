@@ -110,6 +110,12 @@ label.l{display:block;font-weight:800;margin-bottom:4px}
 .mx-sq{display:inline-flex;align-items:flex-start;white-space:nowrap}.mx-sqs{font-size:1.08em;line-height:1;margin-right:1px}.mx-sqr{border-top:1.5px solid currentColor;padding:0 2px;margin-top:.12em;line-height:1.25}
 .mx-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;font-size:.92em;line-height:1.15}.mx-num{padding:0 3px;border-bottom:1.5px solid currentColor}.mx-den{padding:0 3px}
 sup,sub{font-size:.72em;line-height:0}
+
+.gauge{width:1.4em;height:.88em;vertical-align:-.08em;flex:none}
+.hl{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:var(--bg);font:400 18px Lalezar,Cairo;padding:2px 12px 0;transform:skewX(-6deg);box-shadow:3px 3px 0 var(--or);margin:0 0 10px}
+.panel.hard{box-shadow:8px 8px 0 var(--or)}
+.strip .hlsep{display:inline-flex;align-items:center;gap:4px;padding:0 4px 0 10px;border-left:3px dashed var(--or);color:var(--or);font:400 16px Lalezar}
+.strip button.hard{box-shadow:inset 0 -5px 0 var(--or)}
 </style>
 </head>
 <body>
@@ -234,6 +240,10 @@ document.addEventListener('click', e => { const im = e.target.closest('[data-zoo
 /* ---------- seeded shuffle (same order after refresh) */
 function hash(s) { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return h >>> 0; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const GAUGE = '<svg class="gauge" viewBox="0 0 24 15" aria-hidden="true"><path d="M2.5 13.5a9.5 9.5 0 0 1 19 0" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M17.6 6.3a9.5 9.5 0 0 1 3.9 7.2" fill="none" stroke="#ff7a1a" stroke-width="3.4"/><path d="M12 13.5 19 7.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="13.5" r="2.1" fill="currentColor"/></svg>';
+const HLB = `<span class="hl">${GAUGE}High Level</span>`;
+const hardLast = a => a.filter(q => !q.hard).concat(a.filter(q => q.hard)); // High Level always last
+const hsep = (x, i, arr) => x.hard && (!i || !arr[i - 1].hard) ? `<span class="hlsep">${GAUGE}High Level</span>` : '';
 function shuffle(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 /* ---------- Physics Arena sign-in (Firebase REST) */
@@ -284,7 +294,7 @@ async function load() {
   try { data = await api('open'); } catch (e) { if (/sign in/i.test(e.message)) { localStorage.removeItem(AKEY); return loginScreen(e.message); } return fail(e.message); }
   const a = data.assignment; document.title = `${a.title} · Practice`;
   const r = rng(hash('order|' + a.id + '|' + auth.id));
-  order = a.settings.order === 'random' ? shuffle(a.questions, r) : a.questions.slice();
+  order = hardLast(a.settings.order === 'random' ? shuffle(a.questions, r) : a.questions.slice());
   order = order.map(q => { if (q.type === 'mcq') { const idx = q.choices.map((_, i) => i); q.view = a.settings.shuffleChoices ? shuffle(idx, rng(hash('ch|' + q.id + '|' + auth.id))) : idx; } return q; });
   if (data.submitted) return result({ earned: data.submitted.earned, total: data.submitted.total, pct: data.submitted.pct, score10: data.submitted.score10, review: data.review, answers: data.submitted.answers, again: true });
   try { answers = JSON.parse(localStorage.getItem(LK()) || '{}'); } catch (e) { answers = {}; }
@@ -305,10 +315,10 @@ function render() {
   }
   if (q.type === 'essay') ans = `<label class="l">Your answer</label><textarea class="ess" id="ess" placeholder="Write your answer in English…">${esc(answers[q.id] || '')}</textarea>`;
   app.innerHTML = `<span class="phase">${esc(a.chapterTitle || '')}</span><h1>${esc(a.title)}</h1><p class="sub">Solve each panel, then press Next. Your answers are kept on this device until you submit.</p>
-    <div class="strip">${order.map((x, i) => `<button data-go="${i}" class="${has(x.id) ? 'done' : ''} ${i === cur ? 'now' : ''}" aria-label="Question ${i + 1}">${i + 1}</button>`).join('')}</div>
+    <div class="strip">${order.map((x, i) => `${hsep(x, i, order)}<button data-go="${i}" class="${has(x.id) ? 'done' : ''} ${i === cur ? 'now' : ''} ${x.hard ? 'hard' : ''}" aria-label="Question ${i + 1}">${i + 1}</button>`).join('')}</div>
     <div class="bar"><i style="width:${done / n * 100}%"></i></div>
     <div class="meta"><span>${done} of ${n} answered</span><span>${a.settings.reveal === 'submit' ? 'Answers show right after you submit' : a.settings.reveal === 'date' ? 'Answers open later' : ''}</span></div>
-    <article class="panel in-${dir}"><span class="corner">Q${cur + 1}</span><span class="phase">${({ mcq: 'Choose', tf: 'True or False', problem: 'Problem', essay: 'Answer' })[q.type]} · ${q.points} mark${q.points == 1 ? '' : 's'}</span>
+    <article class="panel in-${dir} ${q.hard ? 'hard' : ''}"><span class="corner">Q${cur + 1}</span>${q.hard ? `<div>${HLB}</div>` : ''}<span class="phase">${({ mcq: 'Choose', tf: 'True or False', problem: 'Problem', essay: 'Answer' })[q.type]} · ${q.points} mark${q.points == 1 ? '' : 's'}</span>
       ${q.text ? `<div class="qtext">${M(q.text)}</div>` : ''}${q.images.length ? `<div class="qimgs">${q.images.map(s => `<img src="${s}" data-zoom alt="">`).join('')}</div>` : ''}
       ${ans}
       <div class="nav"><button class="btn" id="prev" ${cur ? '' : 'disabled'}>← Previous</button><span class="sp"></span>${cur < n - 1 ? `<button class="btn main" id="next">Next →</button>` : `<button class="btn orange" id="fin">Review & submit ✓</button>`}</div>
@@ -354,7 +364,7 @@ function reviewScreen() {
   const miss = order.map((q, i) => has(q.id) ? null : i + 1).filter(Boolean);
   app.innerHTML = `<article class="panel in-r"><span class="phase">Last step</span><h1>Ready to submit?</h1>
     <p class="sub">You have one try. After you submit you can't change your answers.</p>
-    <div class="strip">${order.map((x, i) => `<button data-go="${i}" class="${has(x.id) ? 'done' : ''}">${i + 1}</button>`).join('')}</div>
+    <div class="strip">${order.map((x, i) => `${hsep(x, i, order)}<button data-go="${i}" class="${has(x.id) ? 'done' : ''} ${x.hard ? 'hard' : ''}">${i + 1}</button>`).join('')}</div>
     ${miss.length ? `<div class="send"><b>${miss.length} not answered:</b> ${miss.join(', ')}. They count as wrong. Tap a number to go back.</div>` : `<div class="send" style="border-color:var(--ok)"><b style="color:var(--ok)">All ${order.length} answered.</b> Nice work!</div>`}
     <div class="nav"><button class="btn" id="back">← Back to questions</button><span class="sp"></span><button class="btn main" id="send">Submit my answers ✓</button></div></article>`;
   app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { dir = 'l'; cur = +b.dataset.go; render(); });
@@ -380,7 +390,7 @@ function result(r) {
       if (q.type === 'tf') body = `<div class="ans">Your answer: <span>${my === true ? 'True' : my === false ? 'False' : '—'}</span> · Correct: <span style="color:var(--ok)">${x.key ? 'True' : 'False'}</span></div>`;
       if (q.type === 'problem') body = `<div class="ans">Your answer: <span>${my !== undefined && my !== '' ? fmt(my) : '—'}</span> · Correct: <span style="color:var(--ok)">${fmt(x.key)}</span></div>`;
       if (q.type === 'essay') body = `<div class="ans">Your answer: <div style="font-weight:500;white-space:pre-wrap;border-left:4px solid var(--soft);padding-left:10px;margin:4px 0">${esc(my || '—')}</div>Key points: <span style="color:var(--ok)">${esc(x.key)}</span> · ${x.got} / ${q.points}</div>`;
-      return `<div class="rq ${cls}"><span class="badge">${x.ok ? '✓ Correct' : x.partial ? '½ Partly' : '✗ Wrong'}</span><b>Q${i + 1}.</b> ${q.text ? `<div class="qtext" style="font-size:18px;margin:4px 0 10px">${M(q.text)}</div>` : ''}${q.images.length ? `<div class="qimgs">${q.images.map(s => `<img src="${s}" data-zoom alt="" style="max-height:220px">`).join('')}</div>` : ''}${body}</div>`;
+      return `<div class="rq ${cls}"><span class="badge">${x.ok ? '✓ Correct' : x.partial ? '½ Partly' : '✗ Wrong'}</span><b>Q${i + 1}.</b> ${q.hard ? HLB : ''}${q.text ? `<div class="qtext" style="font-size:18px;margin:4px 0 10px">${M(q.text)}</div>` : ''}${q.images.length ? `<div class="qimgs">${q.images.map(s => `<img src="${s}" data-zoom alt="" style="max-height:220px">`).join('')}</div>` : ''}${body}</div>`;
     }).join('')}</section>`;
   } else if (a.settings.reveal === 'date' && a.settings.revealAt) rev = `<div class="send"><b>Answers open</b> on ${new Date(a.settings.revealAt).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Open this link again then.</div>`;
   const R = 80, Cc = 2 * Math.PI * R;
