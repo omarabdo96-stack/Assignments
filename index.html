@@ -102,7 +102,14 @@ label.l{display:block;font-weight:800;margin-bottom:4px}
 .spin{width:54px;height:54px;border:6px solid var(--soft);border-top-color:var(--blue);border-radius:50%;animation:sp 0.8s linear infinite;margin:40px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 .modal{position:fixed;inset:0;background:rgba(10,12,20,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
-.modal.on{display:flex}.modal img{max-width:94vw;max-height:88vh;background:#fff;border:4px solid #fff}
+.modal.on{display:flex}.modal img{max-width:94vw;max-height:88vh;background:#fff;border:4px solid #fff;display:block}
+/* watermark: Mr Omar Abd Alhady + student ID over every question (text + images) */
+.wm{position:absolute;inset:0;pointer-events:none;z-index:4;background-image:var(--wmimg);background-size:var(--wmsize,300px auto);background-repeat:repeat;background-position:center}
+.zbox{position:relative;display:inline-block;line-height:0}
+@media(max-width:620px){.wm{background-size:250px auto}}
+.panel.q .qtext,.panel.q .choice,.rq .qtext,.rq .choice{-webkit-user-select:none;user-select:none}
+.panel.q img,.rq img,.modal img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+@media print{.panel.q,.rq{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 .themebtn{border:2px solid var(--ink);background:var(--card);width:36px;height:36px;cursor:pointer;font-weight:800}
 @media(max-width:620px){.score{grid-template-columns:1fr;justify-items:center;text-align:center}.panel{box-shadow:5px 5px 0 var(--blue)}.tf .choice{height:64px}}
@@ -125,7 +132,7 @@ sup,sub{font-size:.72em;line-height:0}
   <div class="top"><div class="brand"><div class="logo">P</div><div><b>Practice</b><small>Mr Omar Abd Alhady · Physics</small></div></div><div class="row0" style="display:flex;gap:10px;align-items:center"><div class="who" id="who"></div><button class="themebtn" id="theme" title="Light / dark">🌓</button></div></div>
   <div id="app"><div class="spin"></div></div>
 </div>
-<div class="modal" id="zoom"><img id="zoomImg" alt=""></div>
+<div class="modal" id="zoom"><div class="zbox"><img id="zoomImg" alt="" draggable="false"><div class="wm" aria-hidden="true"></div></div></div>
 <script>
 /* Mini math markup -> HTML (works offline, same look on screen and on paper)
    x^2  x^{10}  v_0  v_{max}  sqrt{2gh}  frac{1}{2}  ->  >=  <=  !=  +-  */
@@ -227,7 +234,7 @@ let auth = null, data = null, order = [], cur = 0, answers = {}, dir = 'r';
 
 /* ---------- look */
 (function () { const t = localStorage.getItem('ap_theme'); if (t) document.documentElement.dataset.theme = t; })();
-$('#theme').onclick = () => { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; localStorage.setItem('ap_theme', n); };
+$('#theme').onclick = () => { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; localStorage.setItem('ap_theme', n); if (typeof wmTile === 'function') wmTile(); };
 (function inkBg() {
   const svg = $('#ink'); const W = innerWidth, H = Math.max(innerHeight, 900); let p = ''; const r = (a, b) => a + Math.random() * (b - a);
   for (let i = 0; i < 6; i++) { const x = r(0, W), y = r(0, H), s = r(26, 80); p += `<circle cx="${x}" cy="${y}" r="${s}"/>`; for (let k = 0; k < 9; k++) p += `<circle cx="${x + r(-s * 2.3, s * 2.3)}" cy="${y + r(-s * 2.3, s * 2.3)}" r="${r(2, 8)}"/>`; }
@@ -287,7 +294,31 @@ function loginScreen(msg) {
     catch (x) { $('#lerr').textContent = x.message; $('#lbtn').disabled = false; $('#lbtn').textContent = 'Start ➜'; }
   };
 }
-function whoUi() { $('#who').innerHTML = `${esc(auth.name || auth.id)}<small>${esc(auth.id)} · <a href="#" id="so" style="color:inherit">sign out</a></small>`; $('#so').onclick = e => { e.preventDefault(); signOut(); }; }
+const WM_NAME = 'Mr Omar Abd Alhady';
+let wmKey = '';
+function wmTile() {
+  const dark = document.documentElement.dataset.theme === 'dark', id = auth && auth.id ? String(auth.id) : '';
+  const key = dark + '|' + id; if (key === wmKey) return; wmKey = key;
+  const W = 680, H = 400, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const fill = dark ? 'rgba(140,170,255,.22)' : 'rgba(31,79,216,.16)', edge = dark ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,.55)';
+  const line = (t, f, y) => { g.font = f; g.lineWidth = 3; g.strokeStyle = edge; g.strokeText(t, 0, y); g.fillStyle = fill; g.fillText(t, 0, y); };
+  // drawn at the tile centre and its 8 neighbours so the repeated pattern never cuts a word at the tile edge
+  for (const dx of [-W, 0, W]) for (const dy of [-H, 0, H]) {
+    g.save(); g.translate(W / 2 + dx, H / 2 + dy); g.rotate(-26 * Math.PI / 180);
+    line(WM_NAME, '400 50px Lalezar, Cairo, sans-serif', id ? -14 : 0);
+    if (id) line('© ' + id + ' · Physics', '800 22px Cairo, sans-serif', 30);
+    g.restore();
+  }
+  document.documentElement.style.setProperty('--wmimg', `url(${c.toDataURL('image/png')})`);
+  document.documentElement.style.setProperty('--wmsize', '340px auto');
+}
+function wmReady() { (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('400 50px Lalezar'), document.fonts.load('800 22px Cairo')]).catch(() => {}) : Promise.resolve()).then(() => { wmKey = ''; wmTile(); }); }
+wmTile(); wmReady();
+document.addEventListener('contextmenu', e => { if (e.target.closest('.panel.q,.rq,.modal')) e.preventDefault(); });
+document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+document.addEventListener('copy', e => { const sel = String(getSelection() || ''); if (sel && getSelection().anchorNode && getSelection().anchorNode.parentElement && getSelection().anchorNode.parentElement.closest('.panel.q,.rq')) { e.preventDefault(); if (e.clipboardData) e.clipboardData.setData('text/plain', '© ' + WM_NAME); } });
+function whoUi() { wmKey = ''; wmTile(); $('#who').innerHTML = `${esc(auth.name || auth.id)}<small>${esc(auth.id)} · <a href="#" id="so" style="color:inherit">sign out</a></small>`; $('#so').onclick = e => { e.preventDefault(); signOut(); }; }
 const LK = () => `ap_ans_${A}_${auth.id}`;
 async function load() {
   whoUi(); app.innerHTML = '<div class="spin"></div><p class="center hint">Loading your questions…</p>';
@@ -318,8 +349,8 @@ function render() {
     <div class="strip">${order.map((x, i) => `${hsep(x, i, order)}<button data-go="${i}" class="${has(x.id) ? 'done' : ''} ${i === cur ? 'now' : ''} ${x.hard ? 'hard' : ''}" aria-label="Question ${i + 1}">${i + 1}</button>`).join('')}</div>
     <div class="bar"><i style="width:${done / n * 100}%"></i></div>
     <div class="meta"><span>${done} of ${n} answered</span><span>${a.settings.reveal === 'submit' ? 'Answers show right after you submit' : a.settings.reveal === 'date' ? 'Answers open later' : ''}</span></div>
-    <article class="panel in-${dir} ${q.hard ? 'hard' : ''}"><span class="corner">Q${cur + 1}</span>${q.hard ? `<div>${HLB}</div>` : ''}<span class="phase">${({ mcq: 'Choose', tf: 'True or False', problem: 'Problem', essay: 'Answer' })[q.type]} · ${q.points} mark${q.points == 1 ? '' : 's'}</span>
-      ${q.text ? `<div class="qtext">${M(q.text)}</div>` : ''}${q.images.length ? `<div class="qimgs">${q.images.map(s => `<img src="${s}" data-zoom alt="">`).join('')}</div>` : ''}
+    <article class="panel q in-${dir} ${q.hard ? 'hard' : ''}"><div class="wm" aria-hidden="true"></div><span class="corner">Q${cur + 1}</span>${q.hard ? `<div>${HLB}</div>` : ''}<span class="phase">${({ mcq: 'Choose', tf: 'True or False', problem: 'Problem', essay: 'Answer' })[q.type]} · ${q.points} mark${q.points == 1 ? '' : 's'}</span>
+      ${q.text ? `<div class="qtext">${M(q.text)}</div>` : ''}${q.images.length ? `<div class="qimgs">${q.images.map(s => `<img src="${s}" data-zoom alt="" draggable="false">`).join('')}</div>` : ''}
       ${ans}
       <div class="nav"><button class="btn" id="prev" ${cur ? '' : 'disabled'}>← Previous</button><span class="sp"></span>${cur < n - 1 ? `<button class="btn main" id="next">Next →</button>` : `<button class="btn orange" id="fin">Review & submit ✓</button>`}</div>
     </article>
@@ -390,7 +421,7 @@ function result(r) {
       if (q.type === 'tf') body = `<div class="ans">Your answer: <span>${my === true ? 'True' : my === false ? 'False' : '—'}</span> · Correct: <span style="color:var(--ok)">${x.key ? 'True' : 'False'}</span></div>`;
       if (q.type === 'problem') body = `<div class="ans">Your answer: <span>${my !== undefined && my !== '' ? fmt(my) : '—'}</span> · Correct: <span style="color:var(--ok)">${fmt(x.key)}</span></div>`;
       if (q.type === 'essay') body = `<div class="ans">Your answer: <div style="font-weight:500;white-space:pre-wrap;border-left:4px solid var(--soft);padding-left:10px;margin:4px 0">${esc(my || '—')}</div>Key points: <span style="color:var(--ok)">${esc(x.key)}</span> · ${x.got} / ${q.points}</div>`;
-      return `<div class="rq ${cls}"><span class="badge">${x.ok ? '✓ Correct' : x.partial ? '½ Partly' : '✗ Wrong'}</span><b>Q${i + 1}.</b> ${q.hard ? HLB : ''}${q.text ? `<div class="qtext" style="font-size:18px;margin:4px 0 10px">${M(q.text)}</div>` : ''}${q.images.length ? `<div class="qimgs">${q.images.map(s => `<img src="${s}" data-zoom alt="" style="max-height:220px">`).join('')}</div>` : ''}${body}</div>`;
+      return `<div class="rq ${cls}"><div class="wm" aria-hidden="true"></div><span class="badge">${x.ok ? '✓ Correct' : x.partial ? '½ Partly' : '✗ Wrong'}</span><b>Q${i + 1}.</b> ${q.hard ? HLB : ''}${q.text ? `<div class="qtext" style="font-size:18px;margin:4px 0 10px">${M(q.text)}</div>` : ''}${q.images.length ? `<div class="qimgs">${q.images.map(s => `<img src="${s}" data-zoom alt="" style="max-height:220px">`).join('')}</div>` : ''}${body}</div>`;
     }).join('')}</section>`;
   } else if (a.settings.reveal === 'date' && a.settings.revealAt) rev = `<div class="send"><b>Answers open</b> on ${new Date(a.settings.revealAt).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Open this link again then.</div>`;
   const R = 80, Cc = 2 * Math.PI * R;
